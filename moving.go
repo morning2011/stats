@@ -15,15 +15,16 @@ func MovingMedian(input Float64Data, window int) ([]float64, error) {
 		return nil, ErrBounds
 	}
 
-	output := make([]float64, input.Len()-window+1)
-
-	for i := range output {
-		// Median cannot fail here since every window is non-empty
-		median, _ := Median(input[i : i+window])
-		output[i] = median
+	// A one-element window is exactly the input element for every
+	// statistic; returning a fresh copy also preserves the documented
+	// copy-on-return semantics (callers may mutate the result).
+	if window == 1 {
+		out := make([]float64, input.Len())
+		copy(out, input)
+		return out, nil
 	}
 
-	return output, nil
+	return rollingMedian(input, window), nil
 }
 
 // MovingMin calculates the rolling minimum of the input over a trailing
@@ -41,15 +42,13 @@ func MovingMin(input Float64Data, window int) ([]float64, error) {
 		return nil, ErrBounds
 	}
 
-	output := make([]float64, input.Len()-window+1)
-
-	for i := range output {
-		// Min cannot fail here since every window is non-empty
-		min, _ := Min(input[i : i+window])
-		output[i] = min
+	if window == 1 {
+		out := make([]float64, input.Len())
+		copy(out, input)
+		return out, nil
 	}
 
-	return output, nil
+	return rollingMinMax(input, window, true), nil
 }
 
 // MovingMax calculates the rolling maximum of the input over a trailing
@@ -67,15 +66,13 @@ func MovingMax(input Float64Data, window int) ([]float64, error) {
 		return nil, ErrBounds
 	}
 
-	output := make([]float64, input.Len()-window+1)
-
-	for i := range output {
-		// Max cannot fail here since every window is non-empty
-		max, _ := Max(input[i : i+window])
-		output[i] = max
+	if window == 1 {
+		out := make([]float64, input.Len())
+		copy(out, input)
+		return out, nil
 	}
 
-	return output, nil
+	return rollingMinMax(input, window, false), nil
 }
 
 // MovingSum calculates the rolling sum of the input over a trailing
@@ -93,15 +90,13 @@ func MovingSum(input Float64Data, window int) ([]float64, error) {
 		return nil, ErrBounds
 	}
 
-	output := make([]float64, input.Len()-window+1)
-
-	for i := range output {
-		// Sum cannot fail here since every window is non-empty
-		sum, _ := Sum(input[i : i+window])
-		output[i] = sum
+	if window == 1 {
+		out := make([]float64, input.Len())
+		copy(out, input)
+		return out, nil
 	}
 
-	return output, nil
+	return rollingSum(input, window), nil
 }
 
 // MovingMedian returns the rolling median of the data over a trailing window
